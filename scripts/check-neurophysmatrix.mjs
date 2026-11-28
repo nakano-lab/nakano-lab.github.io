@@ -36,8 +36,11 @@ for (const lang of ['ja', 'en']) {
       internalLinks++;
     }
     if (!suffix) {
-      assert((html.match(/<figure\b/g) ?? []).length === 8, 'Expected six simulations and two Pro screenshots');
-      assert(html.includes('14') && html.includes('SK') && html.includes('7.99'), 'Missing current feature information');
+      assert((html.match(/<figure\b/g) ?? []).length === 8, 'Expected six simulator screenshots and two Pro screenshots');
+      assert((html.match(/<article class="feature reveal">/g) ?? []).length === 7, 'Expected seven simulations');
+      const practice = html.match(/<section[^>]*id="practice"[\s\S]*?<\/section>/)?.[0];
+      assert(practice?.includes('14') && practice.includes('86') && practice.includes('Pro'), 'Missing free or Pro question count');
+      assert(html.includes('SK') && html.includes('7.99'), 'Missing current feature information');
     }
     const legacy = await read(lang + '/apps/action-potential-dynamics/' + suffix + 'index.html');
     assert(legacy.includes('content="0;url=' + target + '"'), 'No-JS redirect missing');
