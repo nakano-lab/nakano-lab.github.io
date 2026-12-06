@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://nakano-lab.github.io';
 const store = 'https://apps.apple.com/app/ecg-vector/id6798066790';
-const updated = '2026-11-28';
+const updated = '2026-12-06';
 const read = file => fs.readFile(path.join(root, file), 'utf8');
 const fileFor = pathname => pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '');
 let references = 0;
@@ -18,7 +18,7 @@ for (const language of ['ja', 'en']) {
   const home = await read(language + '/index.html');
   const homeCard = [...home.matchAll(/<a class="app-card reveal"[^>]*>[\s\S]*?<\/a>/g)].map(match => match[0]).find(card => card.includes('href="' + base + '"'));
   assert(homeCard?.includes(language === 'ja' ? 'App Storeで配信中' : 'Available on the App Store'), 'Home release status missing');
-  assert(homeCard.includes('160'), 'Home introduction is missing the practice questions');
+  assert(homeCard.includes('190') && homeCard.includes('33'), 'Home introduction is missing the practice counts');
   assert(!/プレビュー|\bpreview\b|\bupcoming\b/i.test(homeCard), 'Unreleased home copy remains');
   for (const suffix of ['', 'support/', 'privacy/']) {
     const url = base + suffix;
@@ -54,19 +54,21 @@ for (const language of ['ja', 'en']) {
     }
     if (!suffix) {
       assert.equal((html.match(/class="feature reveal"/g) ?? []).length, 6, 'Expected six workspaces');
-      assert.equal((html.match(/<figure\b/g) ?? []).length, 6, 'Expected six real screenshots');
+      assert.equal((html.match(/<figure\b/g) ?? []).length, 7, 'Expected seven real screenshots');
       assert(html.includes('Six workspaces') && html.includes('2D') && html.includes('Luo–Rudy I'), 'Missing updated content');
       assert(html.includes(language === 'ja' ? 'App Storeで配信中です。' : 'Available on the App Store for'), 'Release notice missing');
       assert(ids.includes('exam-practice') && html.includes('href="' + base + 'support/#exam-practice"'), 'Exam Practice section or guide missing');
-      assert(html.includes(language === 'ja' ? '基礎30問を無料' : '30 basic questions'), 'Free Exam Practice count missing');
-      assert(html.includes(language === 'ja' ? '全160問' : 'all 160'), 'Pro Exam Practice count missing');
+      assert(html.includes(language === 'ja' ? '基礎33問' : '33 basic questions'), 'Free ECG Practice count missing');
+      assert(html.includes(language === 'ja' ? '全190問' : 'all 190'), 'Pro ECG Practice count missing');
       assert(!html.includes('Four workspaces') && !html.includes('Education &amp; privacy'), 'Outdated section remains');
-      const expectedScreens = ['mac-simulation', 'mac-action-potential', 'ipad-breakdown', 'ipad-ion-ecg', 'iphone-twelve-leads', 'iphone-cardiac-rhythm'];
+      const expectedScreens = ['mac-simulation', 'mac-action-potential', 'ipad-breakdown', 'ipad-ion-ecg', 'ipad-ecg-practice', 'iphone-twelve-leads', 'iphone-cardiac-rhythm'];
       for (const screen of expectedScreens) assert(html.includes('/assets/images/ecg-vector/' + language + '/' + screen + '.jpg'), 'Missing screen: ' + screen);
     } else if (suffix === 'support/') {
       for (const id of ['cell', 'rhythm', 'reading', 'display', 'exam-practice', 'pro']) assert(ids.includes(id), 'Missing support topic: ' + id);
       assert(html.includes('8%') && html.includes('2D'), 'Support does not match current UI');
-      assert(html.includes(language === 'ja' ? '基礎30問（図付き8問）' : '30 basic questions are free, including 8 with figures'), 'Practice tier details missing');
+      assert(html.includes(language === 'ja' ? '基礎33問は無料' : '33 basic questions are free'), 'Practice tier details missing');
+      assert(html.includes(language === 'ja' ? '復習リスト' : 'review list'), 'Review instructions missing');
+      assert(html.includes(language === 'ja' ? '波形を計測' : 'Measure the waveform'), 'Measurement instructions missing');
       assert(html.includes(language === 'ja' ? '問題に戻る' : 'Return to question'), 'Lab return instructions missing');
       assert.equal(html.includes('日本の資格試験'), language === 'ja', 'Japanese exam list should be documented in Japanese');
       assert(!/Each local arrow|微小双極子と心起電力|slight twisting|小さなねじれ|sinus tachycardia, and the higher|発熱例は洞性頻脈/.test(html), 'Outdated explanation remains');
@@ -89,4 +91,4 @@ for (const language of ['ja', 'en']) {
   const lastmod = homeEntry.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
   assert(lastmod && lastmod >= updated, 'Stale home sitemap date');
 }
-console.log('PASS: bilingual ECG Vector and Exam Practice, six screenshots per language, support/privacy, App Store links, sitemap, and ' + references + ' internal references.');
+console.log('PASS: bilingual ECG Vector and ECG Practice, seven screenshots per language, support/privacy, App Store links, sitemap, and ' + references + ' internal references.');

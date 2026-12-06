@@ -1,4 +1,16 @@
-/* Keep the mixed-device gallery aligned without changing other app pages. */
+.ecg-practice {
+  align-items: center;
+}
+
+.ecg-practice-details {
+  display: grid;
+  gap: 16px;
+}
+
+.ecg-practice + .section-copy {
+  margin-top: 24px;
+}
+
 .ecg-screenshots {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
